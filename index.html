@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PropPulse · CRM inmobiliario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<aside>
+  <div class="logo">
+    <svg viewBox="0 0 44 24" aria-hidden="true"><path d="M1 13h8l4-10 7 19 5-14 3 5h15"/></svg>
+    PropPulse
+  </div>
+  <nav aria-label="Secciones">
+    <button data-view="panel" aria-current="page">Panel</button>
+    <button data-view="propiedades">Propiedades</button>
+    <button data-view="clientes">Clientes</button>
+  </nav>
+</aside>
+
+<main>
+  <header class="top">
+    <h1 id="titulo">Panel</h1>
+    <div class="actions">
+      <button class="btn sec" id="btn-prop">Añadir propiedad</button>
+      <button class="btn" id="btn-lead">Añadir cliente</button>
+    </div>
+  </header>
+  <section id="vista"></section>
+</main>
+
+<dialog id="dlg-lead">
+  <h2>Nuevo cliente</h2>
+  <label>Nombre <input id="l-nombre" required></label>
+  <label>Teléfono <input id="l-tel" type="tel"></label>
+  <label>Busca <input id="l-interes" placeholder="Ej.: piso de 3 habitaciones"></label>
+  <label>Presupuesto (€) <input id="l-pres" type="number" min="0" step="1000"></label>
+  <div class="dlg-actions">
+    <button class="btn sec" data-cerrar>Cancelar</button>
+    <button class="btn" id="guardar-lead">Guardar cliente</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-prop">
+  <h2>Nueva propiedad</h2>
+  <label>Título <input id="p-titulo" required></label>
+  <label>Zona <input id="p-zona"></label>
+  <label>Precio (€) <input id="p-precio" type="number" min="0" step="1000"></label>
+  <label>Habitaciones <input id="p-hab" type="number" min="0"></label>
+  <label>Estado
+    <select id="p-estado"><option value="disponible">Disponible</option><option value="reservado">Reservado</option><option value="vendido">Vendido</option></select>
+  </label>
+  <div class="dlg-actions">
+    <button class="btn sec" data-cerrar>Cancelar</button>
+    <button class="btn" id="guardar-prop">Guardar propiedad</button>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
