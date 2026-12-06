@@ -18,7 +18,7 @@ El proyecto me permite practicar el desarrollo de interfaces web y la creación 
 
 ## Ver el proyecto
 
-[Visitar PropPulse](https://proppulse-crm-casem-dev.netlify.app)
+[Visitar PropPulse](https://proppulse-crm.netlify.app)
 
 ## Objetivos de aprendizaje
 
