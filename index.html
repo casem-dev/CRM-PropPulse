@@ -1,65 +1,198 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PropPulse · CRM inmobiliario</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#17233b">
+  <title>PropPulse · CRM inmobiliario</title>
+  <meta name="description" content="PropPulse es un CRM inmobiliario para gestionar inmuebles, demandas de clientes, visitas y tu embudo de ventas. Proyecto de portfolio de DAW.">
+  <meta property="og:title" content="PropPulse · CRM inmobiliario">
+  <meta property="og:description" content="Inmuebles, compradores y visitas en un solo lugar, también desde el móvil.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%93%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M1 21c0-4 3.5-7 8-7s8 3 8 7M17 4a4 4 0 010 8M23 21c0-3-2-5.5-5-6.5"/></symbol>
+    <symbol id="i-match" viewBox="0 0 24 24"><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/><path d="M11 12h2"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></symbol>
+  </defs></svg>
 
-<aside>
-  <div class="logo">
-    <svg viewBox="0 0 44 24" aria-hidden="true"><path d="M1 13h8l4-10 7 19 5-14 3 5h15"/></svg>
-    PropPulse
-  </div>
-  <nav aria-label="Secciones">
-    <button data-view="panel" aria-current="page">Panel</button>
-    <button data-view="propiedades">Propiedades</button>
-    <button data-view="clientes">Clientes</button>
-  </nav>
-</aside>
-
-<main>
-  <header class="top">
-    <h1 id="titulo">Panel</h1>
-    <div class="actions">
-      <button class="btn sec" id="btn-prop">Añadir propiedad</button>
-      <button class="btn" id="btn-lead">Añadir cliente</button>
-    </div>
+  <!-- CABECERA -->
+  <header class="header" id="inicio">
+    <a href="#inicio" class="brand" aria-label="PropPulse - inicio">
+      <svg class="logo-svg" viewBox="0 0 44 24" aria-hidden="true"><path d="M1 13h8l4-10 7 19 5-14 3 5h15"/></svg>
+      <span>PropPulse</span>
+    </a>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav" id="nav">
+      <a href="#funciones">Funciones</a>
+      <a href="#cruce">Cruce de demandas</a>
+      <a href="#embudo">Embudo</a>
+      <a href="#proximamente">Próximamente</a>
+      <a href="#faq">Preguntas</a>
+      <a class="btn btn-small" href="app.html">Probar la demo</a>
+    </nav>
   </header>
-  <section id="vista"></section>
-</main>
 
-<dialog id="dlg-lead">
-  <h2>Nuevo cliente</h2>
-  <label>Nombre <input id="l-nombre" required></label>
-  <label>Teléfono <input id="l-tel" type="tel"></label>
-  <label>Busca <input id="l-interes" placeholder="Ej.: piso de 3 habitaciones"></label>
-  <label>Presupuesto (€) <input id="l-pres" type="number" min="0" step="1000"></label>
-  <div class="dlg-actions">
-    <button class="btn sec" data-cerrar>Cancelar</button>
-    <button class="btn" id="guardar-lead">Guardar cliente</button>
-  </div>
-</dialog>
+  <main>
 
-<dialog id="dlg-prop">
-  <h2>Nueva propiedad</h2>
-  <label>Título <input id="p-titulo" required></label>
-  <label>Zona <input id="p-zona"></label>
-  <label>Precio (€) <input id="p-precio" type="number" min="0" step="1000"></label>
-  <label>Habitaciones <input id="p-hab" type="number" min="0"></label>
-  <label>Estado
-    <select id="p-estado"><option value="disponible">Disponible</option><option value="reservado">Reservado</option><option value="vendido">Vendido</option></select>
-  </label>
-  <div class="dlg-actions">
-    <button class="btn sec" data-cerrar>Cancelar</button>
-    <button class="btn" id="guardar-prop">Guardar propiedad</button>
-  </div>
-</dialog>
+    <!-- HERO -->
+    <section class="hero">
+      <svg class="skyline" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150V95h70V65h60v45h50V35h80v85h60V80h70v55h60V55h90v50h60V45h70v80h80V90h70v50h60V65h70v45h60V150z"/></svg>
+      <div class="container hero-grid">
+        <div>
+          <span class="pill">CRM inmobiliario · Proyecto de DAW</span>
+          <h1>Tu cartera, tus clientes y tus visitas, <em>en un solo lugar</em></h1>
+          <p class="lead">PropPulse reúne inmuebles, demandas de compradores e inquilinos, cruce de coincidencias y agenda. En el ordenador y en el móvil.</p>
+          <div class="hero-actions">
+            <a href="app.html" class="btn">Probar la demo</a>
+            <a href="#funciones" class="btn btn-ghost">Ver funciones</a>
+          </div>
+        </div>
+        <div class="mock">
+          <div class="browser">
+            <div class="bar"><i></i><i></i><i></i></div>
+            <img src="img/app-escritorio.png" alt="Panel de PropPulse en el ordenador con indicadores, embudo y tareas" width="1920" height="1200">
+          </div>
+          <img class="phone" src="img/app-panel.png" alt="PropPulse en el móvil" width="780" height="1560">
+        </div>
+      </div>
+    </section>
 
-<script src="app.js"></script>
+    <!-- CIFRAS -->
+    <div class="container kpis">
+      <div class="kpi reveal"><strong data-count="4">0</strong><span>Módulos: panel, inmuebles, demandas y agenda</span></div>
+      <div class="kpi reveal"><strong data-count="5">0</strong><span>Etapas en el embudo de ventas</span></div>
+      <div class="kpi reveal"><strong data-count="100" data-suffix="%">0</strong><span>Frontend en esta primera fase</span></div>
+    </div>
+
+    <!-- FUNCIONES -->
+    <section class="section" id="funciones">
+      <div class="container">
+        <p class="eyebrow">Funciones</p>
+        <h2>Lo que necesita el día a día de una inmobiliaria</h2>
+        <p class="sub">Inspirado en las funciones de los CRM inmobiliarios profesionales: cartera de inmuebles, demandas, cruce y agenda.</p>
+        <div class="grid grid-4">
+          <article class="card reveal"><div class="icon"><svg class="ic"><use href="#i-home"/></svg></div><h3>Cartera de inmuebles</h3><p>Fichas con referencia, tipo, zona, precio, habitaciones, baños, superficie y propietario. Con buscador y filtros.</p></article>
+          <article class="card reveal"><div class="icon"><svg class="ic"><use href="#i-users"/></svg></div><h3>Demandas de clientes</h3><p>Cada comprador o inquilino con lo que busca: operación, tipo, zona, presupuesto y habitaciones.</p></article>
+          <article class="card reveal"><div class="icon"><svg class="ic"><use href="#i-match"/></svg></div><h3>Cruce automático</h3><p>Te muestra qué inmuebles disponibles encajan con cada demanda para proponer visitas.</p></article>
+          <article class="card reveal"><div class="icon"><svg class="ic"><use href="#i-cal"/></svg></div><h3>Agenda y actividad</h3><p>Visitas, llamadas y captaciones con fecha y hora, y un registro de lo último que ha pasado.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CRUCE -->
+    <section class="section" id="cruce" style="background:#fff">
+      <div class="container split">
+        <div>
+          <p class="eyebrow">Cruce de inmuebles y demandas</p>
+          <h2>Del “busco un piso” a la visita en un toque</h2>
+          <p class="sub" style="margin-bottom:0">Registras lo que busca cada cliente y PropPulse revisa tu cartera por ti.</p>
+          <ul class="checks">
+            <li>Filtra por operación, tipo, zona, presupuesto y habitaciones.</li>
+            <li>Solo propone inmuebles disponibles, ordenados por precio.</li>
+            <li>Al programar la visita, el cliente pasa a la etapa “Visita”.</li>
+          </ul>
+        </div>
+        <div class="demo reveal" aria-label="Ejemplo de coincidencias">
+          <div class="demo-head"><small>Demanda</small><strong>Lucía Moreno</strong><span>Venta · Piso · Centro · hasta 220.000 € · 3+ hab</span></div>
+          <article class="prop"><div class="foto"><svg class="ic"><use href="#i-home"/></svg></div><div><small>PP-001</small><h4>Piso luminoso en el centro</h4><p>215.000 € · 3 hab · 2 baños · 95 m²</p></div><span class="tag">Disponible</span></article>
+          <article class="prop"><div class="foto"><svg class="ic"><use href="#i-home"/></svg></div><div><small>PP-006</small><h4>Piso reformado junto al parque</h4><p>198.000 € · 3 hab · 1 baño · 82 m²</p></div><span class="tag">Disponible</span></article>
+          <a class="btn btn-small" href="app.html" style="text-align:center">Programar visita</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMBUDO -->
+    <section class="section" id="embudo">
+      <div class="container">
+        <p class="eyebrow">Embudo de ventas</p>
+        <h2>Sabe en qué punto está cada cliente</h2>
+        <p class="sub">En el ordenador arrastras a los clientes entre columnas; en el móvil eliges la etapa con un selector.</p>
+        <ol class="pipe reveal">
+          <li>Nuevo<small>Primer contacto</small></li>
+          <li>Contactado<small>Hablado con él</small></li>
+          <li>Visita<small>Cita en un inmueble</small></li>
+          <li>Oferta<small>Negociando</small></li>
+          <li>Cerrado<small>Operación hecha</small></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- MÓVIL -->
+    <section class="section" style="background:#fff">
+      <div class="container split">
+        <div class="phones reveal">
+          <img src="img/app-panel.png" alt="Panel de PropPulse en el móvil" width="780" height="1560">
+          <img src="img/app-inmuebles.png" alt="Cartera de inmuebles de PropPulse en el móvil" width="780" height="1560">
+        </div>
+        <div>
+          <p class="eyebrow">Pensado para el móvil</p>
+          <h2>Una oficina en el bolsillo</h2>
+          <p class="sub" style="margin-bottom:0">Navegación abajo, fichas en lugar de tablas y botones grandes para usar PropPulse con el pulgar, en la calle o en una visita.</p>
+          <ul class="checks">
+            <li>Altas de inmuebles y demandas desde el móvil.</li>
+            <li>Consulta tus próximas visitas al momento.</li>
+            <li>Tus datos se guardan en tu navegador en esta fase.</li>
+          </ul>
+          <div style="margin-top:26px"><a class="btn" href="app.html">Abrir la demo</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRÓXIMAMENTE -->
+    <section class="section section-dark" id="proximamente">
+      <div class="container">
+        <p class="eyebrow">Hoja de ruta</p>
+        <h2>Esto es solo el principio</h2>
+        <p class="sub">La primera fase es el frontend. Estos son los siguientes pasos del proyecto.</p>
+        <div class="grid grid-3">
+          <article class="card reveal"><span class="soon">Próximamente</span><div class="icon"><svg class="ic"><use href="#i-server"/></svg></div><h3>Backend</h3><p>Un servidor con API REST en Java para gestionar los datos más allá del navegador.</p></article>
+          <article class="card reveal"><span class="soon">Próximamente</span><div class="icon"><svg class="ic"><use href="#i-db"/></svg></div><h3>Base de datos</h3><p>Datos guardados de forma permanente y compartidos entre dispositivos.</p></article>
+          <article class="card reveal"><span class="soon">Próximamente</span><div class="icon"><svg class="ic"><use href="#i-spark"/></svg></div><h3>Agentes de IA</h3><p>Automatizaciones con inteligencia artificial, como seguimientos o resúmenes de clientes.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="container narrow">
+        <h2>Preguntas frecuentes</h2>
+        <details class="faq" open><summary>¿Qué es PropPulse?</summary><p>Un CRM inmobiliario que desarrollo como proyecto de portfolio de mi ciclo de Desarrollo de Aplicaciones Web (DAW).</p></details>
+        <details class="faq"><summary>¿Dónde se guardan mis datos?</summary><p>En esta fase, solo en tu navegador. No se envían a ningún servidor, así que puedes probar la demo con datos ficticios.</p></details>
+        <details class="faq"><summary>¿Qué viene después?</summary><p>El backend, la base de datos y agentes de automatización con IA. Iré publicando cada avance.</p></details>
+      </div>
+    </section>
+
+    <!-- LLAMADA FINAL -->
+    <section class="cta">
+      <div class="container">
+        <h2>Pruébalo ahora, sin registro</h2>
+        <p>La demo viene con inmuebles y clientes de ejemplo para que veas cómo funciona.</p>
+        <a class="btn btn-light" href="app.html">Probar la demo</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <svg class="logo-svg" viewBox="0 0 44 24" aria-hidden="true"><path d="M1 13h8l4-10 7 19 5-14 3 5h15"/></svg>
+      <p>PropPulse · Proyecto de portfolio de DAW</p>
+      <p class="copy">Copyright © <span id="year">2026</span> PropPulse</p>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" aria-label="Volver arriba">↑</button>
+  <script src="landing.js"></script>
 </body>
 </html>

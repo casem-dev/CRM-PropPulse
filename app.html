@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17233b">
+<title>PropPulse · CRM inmobiliario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<aside>
+  <a class="logo" href="index.html" aria-label="Volver al inicio">
+    <svg viewBox="0 0 44 24" aria-hidden="true"><path d="M1 13h8l4-10 7 19 5-14 3 5h15"/></svg>
+    PropPulse
+  </a>
+  <nav aria-label="Secciones">
+    <button data-view="panel">Panel</button>
+    <button data-view="inmuebles">Inmuebles</button>
+    <button data-view="demandas">Demandas</button>
+    <button data-view="agenda">Agenda</button>
+  </nav>
+</aside>
+
+<main>
+  <header class="top">
+    <h1 id="titulo">Panel</h1>
+    <div class="actions" id="acciones"></div>
+  </header>
+  <section id="vista"></section>
+</main>
+
+<dialog id="dlg">
+  <h2 id="dlg-t"></h2>
+  <div id="dlg-c"></div>
+  <div class="dlg-actions">
+    <button class="btn sec" data-cerrar>Cerrar</button>
+    <button class="btn" id="dlg-ok">Guardar</button>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
