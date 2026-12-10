@@ -39,7 +39,15 @@ const DEMO = () => ({
 });
 let db;
 try { db = JSON.parse(localStorage.getItem("proppulse2")) || DEMO(); } catch { db = DEMO(); }
-const save = () => { try { localStorage.setItem("proppulse2", JSON.stringify(db)); } catch {} render(); };
+const save = () => {
+  try {
+    localStorage.setItem("proppulse2", JSON.stringify(db));
+  } catch (error) {
+    console.error("Error al guardar los datos:", error);
+    alert("No se han podido guardar los datos en el navegador.");
+  }
+  render();
+};
 const nid = a => a.reduce((m, x) => Math.max(m, x.id), 0) + 1;
 const log = txt => { db.log.unshift({ t: new Date().toISOString(), txt }); db.log = db.log.slice(0, 30); };
 const inm = id => db.inmuebles.find(i => i.id === id);
@@ -140,8 +148,13 @@ function abrir(titulo, campos, ok) {
   $("#dlg-t").textContent = titulo; $("#dlg-ok").hidden = false;
   $("#dlg-c").innerHTML = campos.map(c => `<label>${c.l}${c.o
     ? `<select id="f-${c.k}">${c.o.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("")}</select>`
-    : `<input id="f-${c.k}" type="${c.t || "text"}"${c.t === "number" ? ' min="0"' : ""}>`}</label>`).join("");
-  $("#dlg-ok").onclick = () => {
+    : `<input id="f-${c.k}" type="${c.t || "text"}"${c.t === "number" ? ' min="0"' : ""}${["titulo", "nombre", "fecha", "precio", "max", "zona", "m2"].includes(c.k) && !(c.k === "zona" && titulo === "Nueva demanda") ? " required" : ""}>`}</label>`).join(""); 
+ $("#dlg-ok").onclick = () => {
+const camposInvalidos = $("#dlg-c").querySelectorAll("input:invalid");
+if (camposInvalidos.length > 0) {
+  camposInvalidos[0].reportValidity();
+  return;
+}
     const v = {};
     campos.forEach(c => { v[c.k] = $("#f-" + c.k).value; if (c.t === "number") v[c.k] = Number(v[c.k]) || 0; });
     if (ok(v) !== false) $("#dlg").close();
@@ -194,8 +207,21 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-cerrar]")) return $("#dlg").close();
   const a = e.target.closest("[data-act]"); if (!a) return;
   const id = Number(a.dataset.id), act = a.dataset.act;
-  if (act === "del-i") db.inmuebles = db.inmuebles.filter(x => x.id !== id);
-  else if (act === "del-d") db.demandas = db.demandas.filter(x => x.id !== id);
+  if (["del-i", "del-d", "del-a"].includes(act)) {
+  if (!confirm("¿Seguro que deseas eliminar este registro?")) return;
+}
+if (act === "del-i") {
+  db.inmuebles = db.inmuebles.filter(x => x.id !== id);
+  db.agenda.forEach(a => {
+    if (a.inmueble === id) a.inmueble = null;
+  });
+}
+else if (act === "del-d") {
+  db.demandas = db.demandas.filter(x => x.id !== id);
+  db.agenda.forEach(a => {
+    if (a.demanda === id) a.demanda = null;
+  });
+}
   else if (act === "del-a") db.agenda = db.agenda.filter(x => x.id !== id);
   else if (act === "hecha") { const t = db.agenda.find(x => x.id === id); t.hecha = !t.hecha; if (t.hecha) log(t.tipo + " completada"); }
   else if (act === "match") return coincidencias(dem(id));
