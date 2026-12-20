@@ -1,5 +1,5 @@
 // ===== PropPulse · CRM inmobiliario =====
-// Módulos: Panel, Inmuebles (cartera), Demandas (compradores/inquilinos + cruce) y Agenda.
+// Módulos: Panel, Inmuebles (cartera), Demandas (compradores/inquilinos + cruce) Agenda y Grupos.
 const ETAPAS = ["Nuevo", "Contactado", "Visita", "Oferta", "Cerrado"];
 const TIPOS = ["Piso", "Casa", "Ático", "Chalet", "Local"];
 const OPS = [["venta", "Venta"], ["alquiler", "Alquiler"]];
@@ -39,6 +39,19 @@ const DEMO = () => ({
 });
 let db;
 try { db = JSON.parse(localStorage.getItem("proppulse2")) || DEMO(); } catch { db = DEMO(); }
+// Datos ficticios separados de la cartera propia. Migración sin borrar datos antiguos.
+const GRUPOS_DEMO = () => [
+  { id: 1, nombre: "Red Granada Demo", zona: "Granada centro", agencias: ["Agencia Alba (demo)", "Agencia Sierra (demo)"], portal: "" },
+  { id: 2, nombre: "Colaboración Vega Demo", zona: "Área metropolitana", agencias: ["Agencia Vega (demo)", "Agencia Sur (demo)"], portal: "" }
+];
+const BOLSA_DEMO = () => [
+  { id: 1, grupo: 1, agencia: "Agencia Alba (demo)", titulo: "Piso reformado en el centro", op: "venta", tipo: "Piso", zona: "Centro", precio: 205000, hab: 3, m2: 90, estado: "disponible" },
+  { id: 2, grupo: 2, agencia: "Agencia Vega (demo)", titulo: "Casa con patio", op: "venta", tipo: "Casa", zona: "Zona Norte", precio: 310000, hab: 4, m2: 160, estado: "disponible" },
+  { id: 3, grupo: 1, agencia: "Agencia Sierra (demo)", titulo: "Apartamento junto al centro", op: "alquiler", tipo: "Piso", zona: "Centro", precio: 780, hab: 2, m2: 65, estado: "disponible" }
+];
+if (!Array.isArray(db.grupos)) db.grupos = GRUPOS_DEMO();
+if (!Array.isArray(db.bolsa)) db.bolsa = BOLSA_DEMO();
+
 const save = () => {
   try {
     localStorage.setItem("proppulse2", JSON.stringify(db));
@@ -57,7 +70,7 @@ const buscaTxt = d => `${cap(d.op)} · ${d.tipo || "Cualquier tipo"}${d.zona ? "
 const vacio = t => `<div class="empty">${t}</div>`;
 
 // ----- Cruce de demandas e inmuebles -----
-const coincide = d => db.inmuebles.filter(i =>
+const coincide = (d, cartera = db.inmuebles) => cartera.filter(i =>
   i.estado === "disponible" && i.op === d.op && (!d.tipo || i.tipo === d.tipo) &&
   (!d.zona || i.zona.toLowerCase().includes(d.zona.toLowerCase())) && (!d.max || i.precio <= d.max) && i.hab >= (d.hab || 0)
 ).sort((a, b) => a.precio - b.precio);
@@ -112,23 +125,127 @@ function pintaInmuebles() {
 const vDemandas = () => db.demandas.length ? `<div class="cards">${db.demandas.map(d => `<article class="ficha">
   <div class="fh"><small>${esc(d.tel)}${d.email ? " · " + esc(d.email) : ""}</small></div><h3>${esc(d.nombre)}</h3>
   <p>${esc(buscaTxt(d))}${d.hab ? " · " + d.hab + "+ hab" : ""}</p>${selEtapa(d)}
-  <div class="fa"><button class="btn btn-sm" data-act="match" data-id="${d.id}">Coincidencias (${coincide(d).length})</button><button class="del" data-act="del-d" data-id="${d.id}">Eliminar</button></div></article>`).join("")}</div>` : vacio("Aún no hay demandas.");
+  <div class="fa"><button class="btn btn-sm" data-act="match" data-id="${d.id}">Coincidencias (${coincide(d).length + coincide(d, db.bolsa).length})</button><button class="del" data-act="del-d" data-id="${d.id}">Eliminar</button></div></article>`).join("")}</div>` : vacio("Aún no hay demandas.");
 const vAgenda = () => db.agenda.length ? `<div>${[...db.agenda].sort((a, b) => a.hecha - b.hecha || a.fecha.localeCompare(b.fecha)).map(filaAgenda).join("")}</div>` : vacio("No hay tareas.");
+
+// ----- Grupos: directorio, bolsa compartida e integraciones -----
+let grupoTab = "mis";
+let filtroBolsa = { q: "", grupo: "", op: "" };
+const grupoPorId = id => db.grupos.find(g => g.id === id);
+const portalSeguro = valor => {
+  if (!valor.trim()) return "";
+  try {
+    const url = new URL(valor.trim());
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
+};
+function vGrupos() {
+  const tabs = [["mis", "Mis grupos"], ["bolsa", "Bolsa CRM"], ["integraciones", "Integraciones"]];
+  const menu = `<div class="grupos-tabs" aria-label="Apartados de grupos">${tabs.map(([id,n]) =>
+    `<button data-grupo-tab="${id}" aria-pressed="${id === grupoTab}">${n}</button>`).join("")}</div>`;
+  if (grupoTab === "mis") {
+    const numAgencias = new Set(db.grupos.flatMap(g => g.agencias.map(a => a.toLowerCase()))).size;
+    const stats = [[db.grupos.length,"Mis grupos"], [numAgencias,"Agencias colaboradoras"], [db.bolsa.length,"Inmuebles en bolsa"]].map(([n,t]) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`).join("");
+    return menu + `<div class="stats">${stats}</div><p class="grupos-info">Gestiona tus grupos y agencias colaboradoras. Los datos se guardan en este navegador.</p>
+    <div class="cards">${db.grupos.map(g => {
+      const portal = portalSeguro(g.portal || "");
+      return `<article class="ficha grupo-card"><div class="fh"><small>${esc(g.zona)}</small><span class="tag">Local · demo</span></div>
+        <h3>${esc(g.nombre)}</h3><p>${g.agencias.length} agencias · ${db.bolsa.filter(i => i.grupo === g.id).length} inmuebles</p>
+        <p class="grupo-lista-agencias">${g.agencias.map(esc).join(" · ") || "Sin agencias registradas"}</p>
+        <div class="fa"><button class="btn btn-sm" data-act="ver-grupo" data-id="${g.id}">Ver bolsa</button>
+        <button class="btn sec btn-sm" data-act="edit-grupo" data-id="${g.id}">Editar</button>
+        ${portal ? `<a class="btn sec btn-sm" href="${esc(portal)}" target="_blank" rel="noopener noreferrer">Abrir portal</a>` : ""}
+        <button class="del" data-act="del-grupo" data-id="${g.id}">Eliminar</button></div></article>`;
+    }).join("") || vacio("Aún no tienes grupos.")}</div>`;
+  }
+  if (grupoTab === "bolsa") return menu + `<p class="grupos-info">Inmuebles ficticios de agencias colaboradoras. No hay sincronización ni publicación externa.</p>
+    <div class="toolbar grupos-bolsa-filtros"><input type="search" id="b-q" aria-label="Buscar en bolsa" placeholder="Buscar inmueble, zona o agencia" value="${esc(filtroBolsa.q)}">
+    <select id="b-grupo" aria-label="Filtrar por grupo"><option value="">Todos los grupos</option>${db.grupos.map(g => `<option value="${g.id}">${esc(g.nombre)}</option>`).join("")}</select>
+    <select id="b-op" aria-label="Filtrar por operación"><option value="">Venta y alquiler</option>${OPS.map(([v,t]) => `<option value="${v}">${t}</option>`).join("")}</select></div><div class="cards" id="b-lista"></div>`;
+  return menu + `<p class="grupos-info">Las conexiones externas aún no están disponibles. Será necesario un backend, permisos y la API de cada proveedor. Los enlaces a portales se pueden guardar en Mis grupos.</p>
+  <div class="cards">${[["Bolsas inmobiliarias / MLS","Consultar y sincronizar inmuebles compartidos."],["CRM de agencias","Intercambio autorizado de cartera con otros CRM."],["Base de datos de grupos","Sincronización de grupos, agencias y permisos de acceso."]].map(([n,d]) => `<article class="ficha grupo-card"><div class="fh"><span class="tag vendido">Pendiente</span></div><h3>${n}</h3><p>${d}</p></article>`).join("")}</div>`;
+}
+function pintaBolsa() {
+  $("#b-grupo").value = filtroBolsa.grupo;
+  $("#b-op").value = filtroBolsa.op;
+  const q = filtroBolsa.q.trim().toLowerCase();
+  const items = db.bolsa.filter(i => (!filtroBolsa.grupo || i.grupo === Number(filtroBolsa.grupo)) &&
+    (!filtroBolsa.op || i.op === filtroBolsa.op) && [i.titulo,i.zona,i.agencia,i.tipo].join(" ").toLowerCase().includes(q));
+  $("#b-lista").innerHTML = items.map(i => {
+    const matches = db.demandas.filter(d => d.etapa < 4 && coincide(d,[i]).length);
+    return `<article class="ficha grupo-card"><div class="fh"><small>${esc(grupoPorId(i.grupo)?.nombre || "")}</small><span class="tag">${cap(i.op)}</span></div>
+      <h3>${esc(i.titulo)}</h3><p class="precio">${precio(i)}</p>
+      <p>${esc(i.tipo)} · ${esc(i.zona)} · ${i.hab} hab · ${i.m2} m²</p><p>Agencia: ${esc(i.agencia)}</p>
+      <div class="fa"><span class="tag ${matches.length ? "" : "vendido"}">${matches.length} demandas activas compatibles</span><button class="del" data-act="del-compartido" data-id="${i.id}">Eliminar</button></div></article>`;
+  }).join("") || vacio("No hay inmuebles con esos filtros.");
+}
+function errorGrupo(mensaje) {
+  let error = $("#grupo-error");
+  if (!error) {
+    error = document.createElement("p"); error.id = "grupo-error"; error.className = "grupo-form-error"; error.setAttribute("role","alert"); $("#dlg-c").append(error);
+  }
+  error.textContent = mensaje;
+  return false;
+}
+function formularioGrupo(g) {
+  abrir(g ? "Editar grupo" : "Nuevo grupo", [
+    {k:"nombre",l:"Nombre del grupo"}, {k:"zona",l:"Zona de actuación"},
+    {k:"agencias",l:"Agencias colaboradoras (separadas por comas)"},
+    {k:"portal",l:"Portal externo HTTPS (opcional)",t:"url"}
+  ], v => {
+    const nombre = v.nombre.trim(), zona = v.zona.trim(), portal = portalSeguro(v.portal);
+    if (!nombre || !zona) return errorGrupo("Completa el nombre y la zona.");
+    if (portal === null) return errorGrupo("Introduce una dirección HTTPS válida.");
+    const agencias = [...new Set(v.agencias.split(",").map(a => a.trim()).filter(Boolean))];
+    if (db.grupos.some(x => x.id !== g?.id && x.nombre.toLowerCase() === nombre.toLowerCase())) return errorGrupo("Ya existe un grupo con ese nombre.");
+    if (g && db.bolsa.some(i => i.grupo === g.id && !agencias.includes(i.agencia))) return errorGrupo("No puedes quitar agencias con inmuebles en bolsa. Elimina esos inmuebles antes.");
+    if (g) Object.assign(g,{nombre,zona,agencias,portal});
+    else db.grupos.push({id:nid(db.grupos),nombre,zona,agencias,portal});
+    log((g ? "Grupo actualizado: " : "Nuevo grupo: ") + nombre); save();
+  });
+  if (g) {
+    $("#f-nombre").value = g.nombre;
+    $("#f-zona").value = g.zona;
+    $("#f-agencias").value = g.agencias.join(", ");
+    $("#f-portal").value = g.portal || "";
+  }
+}
+function formularioCompartido() {
+  const disponibles = db.grupos.filter(g => g.agencias.length);
+  if (!disponibles.length) return alert("Añade al menos una agencia a un grupo primero.");
+  abrir("Añadir inmueble a la bolsa demo", [
+    {k:"grupo",l:"Grupo",o:disponibles.map(g=>[g.id,g.nombre])},
+    {k:"agencia",l:"Agencia colaboradora",o:[]},
+    {k:"titulo",l:"Título"}, {k:"op",l:"Operación",o:OPS}, {k:"tipo",l:"Tipo",o:TIPOS.map(t=>[t,t])},
+    {k:"zona",l:"Zona"},{k:"precio",l:"Precio (€)",t:"number"},{k:"hab",l:"Habitaciones",t:"number"},{k:"m2",l:"Superficie (m²)",t:"number"}
+  ], v => {
+    const g = grupoPorId(Number(v.grupo));
+    if (!g || !g.agencias.includes(v.agencia) || !v.titulo.trim() || !v.zona.trim() || v.precio <= 0 || v.m2 <= 0) return errorGrupo("Revisa los datos del inmueble, el grupo y la agencia.");
+    db.bolsa.push({...v,grupo:g.id,id:nid(db.bolsa),estado:"disponible"}); filtroBolsa = {q:"",grupo:String(g.id),op:""};
+    log("Inmueble añadido a la bolsa demo: " + v.titulo); save();
+  });
+  const actualizar = () => { $("#f-agencia").innerHTML = grupoPorId(Number($("#f-grupo").value)).agencias.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join(""); };
+  if (disponibles.some(g=>String(g.id)===filtroBolsa.grupo)) $("#f-grupo").value = filtroBolsa.grupo;
+  $("#f-grupo").addEventListener("change", actualizar); actualizar();
+}
 
 const VISTAS = {
   panel: ["Panel", panel, ["inmueble", "demanda"]], inmuebles: ["Inmuebles", vInmuebles, ["inmueble"]],
-  demandas: ["Demandas", vDemandas, ["demanda"]], agenda: ["Agenda", vAgenda, ["tarea"]]
+  demandas: ["Demandas", vDemandas, ["demanda"]], agenda: ["Agenda", vAgenda, ["tarea"]],
+  grupos: ["Grupos", vGrupos, []]
 };
-const NOMBRE = { inmueble: "Nuevo inmueble", demanda: "Nueva demanda", tarea: "Nueva tarea" };
+const NOMBRE = { inmueble: "Nuevo inmueble", demanda: "Nueva demanda", tarea: "Nueva tarea", grupo: "Nuevo grupo", compartido: "Añadir inmueble" };
 let vista = "panel";
 function render() {
-  const [t, fn, acts] = VISTAS[vista];
+  const [t, fn, acciones] = VISTAS[vista];
+  const acts = vista === "grupos" ? (grupoTab === "mis" ? ["grupo"] : grupoTab === "bolsa" && db.grupos.length ? ["compartido"] : []) : acciones;
   $("#titulo").textContent = t;
   document.querySelectorAll("nav button").forEach(b => b.dataset.view === vista ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   $("#acciones").innerHTML = acts.map((a, k) => `<button class="btn${k < acts.length - 1 ? " sec" : ""}" data-nuevo="${a}">${NOMBRE[a]}</button>`).join("");
   $("#vista").innerHTML = fn();
   if (vista === "inmuebles") pintaInmuebles();
   if (vista === "panel") arrastre();
+  if (vista === "grupos" && grupoTab === "bolsa") pintaBolsa();
 }
 function arrastre() {
   document.querySelectorAll(".lead").forEach(el => el.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", el.dataset.id)));
@@ -162,6 +279,8 @@ if (camposInvalidos.length > 0) {
   $("#dlg").showModal();
 }
 const NUEVO = {
+  grupo: () => formularioGrupo(),
+  compartido: () => formularioCompartido(),
   inmueble: () => abrir("Nuevo inmueble", [
     { k: "titulo", l: "Título" }, { k: "op", l: "Operación", o: OPS }, { k: "tipo", l: "Tipo", o: TIPOS.map(t => [t, t]) }, { k: "zona", l: "Zona" },
     { k: "precio", l: "Precio (€)", t: "number" }, { k: "hab", l: "Habitaciones", t: "number" }, { k: "banos", l: "Baños", t: "number" },
@@ -192,21 +311,39 @@ const NUEVO = {
   })
 };
 function coincidencias(d) {
-  const r = coincide(d);
+  const r = coincide(d), b = coincide(d, db.bolsa);
   $("#dlg-t").textContent = "Coincidencias para " + d.nombre; $("#dlg-ok").hidden = true;
-  $("#dlg-c").innerHTML = r.length ? r.map(i => `<div class="fila"><div><strong>${i.ref} ${esc(i.titulo)}</strong><p>${precio(i)} · ${i.hab} hab · ${esc(i.zona)}</p></div>
-    <button class="btn btn-sm" data-act="visita" data-d="${d.id}" data-id="${i.id}">Programar visita</button></div>`).join("")
-    : vacio("Ningún inmueble disponible encaja con esta demanda.");
+  $("#dlg-c").innerHTML = '<h3 class="grupos-subtitle">Cartera propia (' + r.length + ')</h3>' +
+    (r.map(i => `<div class="fila"><div><strong>${i.ref} ${esc(i.titulo)}</strong><p>${precio(i)} · ${i.hab} hab · ${esc(i.zona)}</p></div>
+    <button class="btn btn-sm" data-act="visita" data-d="${d.id}" data-id="${i.id}">Programar visita</button></div>`).join("") || vacio("Sin coincidencias en cartera propia.")) +
+    '<h3 class="grupos-subtitle">Bolsa CRM · demo (' + b.length + ')</h3>' +
+    (b.map(i => `<div class="fila"><div><strong>${esc(i.titulo)}</strong><p>${precio(i)} · ${esc(i.zona)} · ${esc(i.agencia)}</p><p>${esc(grupoPorId(i.grupo)?.nombre || "")}</p></div></div>`).join("") || vacio("Sin coincidencias en la bolsa."));
   $("#dlg").showModal();
 }
 
 // ----- Eventos -----
 document.addEventListener("click", e => {
+  const tab = e.target.closest("[data-grupo-tab]");
+  if (tab) { grupoTab = tab.dataset.grupoTab; if (grupoTab === "bolsa") filtroBolsa = {q:"",grupo:"",op:""}; return render(); }
   const n = e.target.closest("[data-nuevo]"); if (n) return NUEVO[n.dataset.nuevo]();
   const v = e.target.closest("nav button"); if (v) { vista = v.dataset.view; return render(); }
   if (e.target.closest("[data-cerrar]")) return $("#dlg").close();
   const a = e.target.closest("[data-act]"); if (!a) return;
   const id = Number(a.dataset.id), act = a.dataset.act;
+  if (act === "ver-grupo") { grupoTab = "bolsa"; filtroBolsa = {q:"",grupo:String(id),op:""}; return render(); }
+  if (act === "edit-grupo") return formularioGrupo(grupoPorId(id));
+  if (act === "del-grupo") {
+    const g = grupoPorId(id);
+    if (!g || !confirm("¿Eliminar este grupo y todos sus inmuebles compartidos de la demo?")) return;
+    db.grupos = db.grupos.filter(x => x.id !== id);
+    db.bolsa = db.bolsa.filter(x => x.grupo !== id);
+    if (filtroBolsa.grupo === String(id)) filtroBolsa.grupo = "";
+    log("Grupo eliminado: " + g.nombre); return save();
+  }
+  if (act === "del-compartido") {
+    if (!confirm("¿Eliminar este inmueble de la bolsa demo?")) return;
+    db.bolsa = db.bolsa.filter(x => x.id !== id); return save();
+  }
   if (["del-i", "del-d", "del-a"].includes(act)) {
   if (!confirm("¿Seguro que deseas eliminar este registro?")) return;
 }
@@ -235,10 +372,11 @@ else if (act === "del-d") {
 });
 document.addEventListener("change", e => {
   const t = e.target;
-  if (t.dataset.mover) { const d = dem(+t.dataset.mover); d.etapa = +t.value; log(`${d.nombre} pasa a ${ETAPAS[d.etapa]}`); save(); }
+  if (t.id === "b-grupo" || t.id === "b-op") { filtroBolsa.grupo = $("#b-grupo").value; filtroBolsa.op = $("#b-op").value; pintaBolsa(); }
+  else if (t.dataset.mover) { const d = dem(+t.dataset.mover); d.etapa = +t.value; log(`${d.nombre} pasa a ${ETAPAS[d.etapa]}`); save(); }
   else if (t.dataset.estado) { const i = inm(+t.dataset.estado); i.estado = t.value; log(`${i.ref} marcado como ${t.value}`); save(); }
   else if (t.id === "fop" || t.id === "fest") { filtro.op = $("#fop").value; filtro.estado = $("#fest").value; pintaInmuebles(); }
 });
-document.addEventListener("input", e => { if (e.target.id === "q") { filtro.q = e.target.value; pintaInmuebles(); } });
+document.addEventListener("input", e => { if (e.target.id === "q") { filtro.q = e.target.value; pintaInmuebles(); } else if (e.target.id === "b-q") { filtroBolsa.q = e.target.value; pintaBolsa(); } });
 
 render();

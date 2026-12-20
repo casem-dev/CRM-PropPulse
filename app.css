@@ -144,7 +144,7 @@ input, select { padding: 9px 10px; border: 1px solid var(--line); border-radius:
 .fila.hecha { opacity: .55; }
 dialog { max-height: 90vh; overflow-y: auto; }
 #dlg-c .fila { flex-wrap: wrap; }
-@media (max-width: 760px) { nav { grid-template-columns: repeat(4, 1fr); } nav button { font-size: .8rem; } }
+@media (max-width: 760px) { nav { grid-template-columns: repeat(5, 1fr); } nav button { font-size: .8rem; } }
 
 /* Aviso de versión beta */
 .demo-notice {
@@ -171,6 +171,27 @@ dialog { max-height: 90vh; overflow-y: auto; }
     right: 0;
     width: 100%;
     z-index: 1000;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+}
+ 
+/* ===== Grupos y bolsa inmobiliaria ===== */
+.grupos-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.grupos-tabs button { border: 1px solid var(--line); background: var(--card); padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.grupos-tabs button[aria-pressed="true"] { background: var(--pulse-dark); border-color: var(--pulse-dark); color: white; }
+.grupos-info { color: var(--ink-soft); font-size: .9rem; margin-bottom: 16px; line-height: 1.5; }
+.grupo-card { gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.grupo-card .fa { flex-wrap: wrap; justify-content: flex-start; }
+.grupo-card .fa .del { margin-left: auto; }
+.grupo-card .btn { text-decoration: none; display: inline-block; }
+.grupos-subtitle { font-size: 1rem; margin: 20px 0 10px; }
+.grupo-lista-agencias { line-height: 1.55; }
+.grupo-form-error { color: #b3261e; font-size: .85rem; margin: 8px 0; }
+.grupos-bolsa-filtros select { min-width: 0; max-width: 100%; }
+@media (max-width: 760px) {
+  nav button { font-size: clamp(.65rem, 2.5vw, .8rem); padding-inline: 2px; min-width: 0; }
+  .grupos-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .grupos-tabs button { padding: 10px 3px; font-size: .78rem; }
+  .grupos-bolsa-filtros select { flex: 1 1 130px; }
+  .cards { grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); }
 }
