@@ -1,13 +1,11 @@
 
 # PropPulse | CRM Inmobiliario
 
-Proyecto personal de desarrollo de software orientado a la gestión inmobiliaria, desarrollado como parte de mi formación en Desarrollo de Aplicaciones Web (DAW).
+Prototipo de CRM inmobiliario desarrollado como proyecto personal durante mi formación en Desarrollo de Aplicaciones Web (DAW).
 
 ## Descripción
 
-PropPulse es un prototipo de CRM inmobiliario diseñado para centralizar la gestión de propiedades y clientes mediante una interfaz web intuitiva, adaptable y funcional.
-
-El proyecto combina aprendizaje técnico y visión empresarial, con el objetivo de evolucionar progresivamente hacia una solución inmobiliaria completa.
+PropPulse centraliza la gestión de inmuebles, demandas y actividad comercial mediante una aplicación web orientada al sector inmobiliario.
 
 ## Demo online
 
@@ -15,67 +13,67 @@ El proyecto combina aprendizaje técnico y visión empresarial, con el objetivo 
 
 ## Funcionalidades actuales
 
-- Página de presentación del producto.
-- Interfaz de gestión inmobiliaria.
-- Consulta de propiedades y clientes.
-- Formularios para incorporar nuevos registros.
-- Interacciones mediante JavaScript.
-- Diseño adaptable a diferentes dispositivos.
+- Panel de gestión inmobiliaria.
+- Gestión de inmuebles y demandas.
+- Coincidencias automáticas mediante reglas de negocio.
+- Agenda y gestión de actividad comercial.
+- Módulo experimental de grupos y bolsa inmobiliaria.
+- Formularios y validación de datos.
+- Persistencia local mediante localStorage.
+- Interfaz responsive.
 
-## Tecnologías utilizadas
+## Tecnologías
 
-- HTML5 — Estructura semántica.
-- CSS3 — Diseño visual y responsive.
-- JavaScript — Lógica e interactividad.
-- Git y GitHub — Control de versiones.
-- Netlify — Despliegue web.
-- Visual Studio Code — Entorno de desarrollo.
+| Tecnología | Aplicación |
+|---|---|
+| HTML5 | Estructura de la interfaz |
+| CSS3 | Diseño y adaptación responsive |
+| JavaScript | Lógica de negocio e interactividad |
+| localStorage | Persistencia local de datos |
+| Git y GitHub | Control de versiones |
+| Netlify | Despliegue web |
 
-## Estructura del proyecto
+## Arquitectura
 
-- `index.html` — Página de presentación.
-- `app.html` — Interfaz del CRM.
-- `styles.css` — Estilos de la página de presentación.
-- `app.css` — Estilos de la aplicación.
-- `landing.js` — Interactividad de la página de presentación.
-- `app.js` — Lógica de la aplicación.
-- `img/` — Recursos gráficos.
+Aplicación frontend sin frameworks ni dependencias externas de ejecución. La lógica de negocio y la persistencia se ejecutan en el navegador.
+
+- `index.html`: página de presentación.
+- `app.html`: interfaz del CRM.
+- `styles.css`: estilos de la presentación.
+- `app.css`: estilos de la aplicación.
+- `landing.js`: interactividad de la presentación.
+- `app.js`: lógica de la aplicación.
+- `img/`: recursos gráficos.
 
 ## Ejecución en local
 
-1. Descargar o clonar el repositorio.
+1. Clonar o descargar el repositorio.
 2. Abrir la carpeta en Visual Studio Code.
 3. Ejecutar `index.html` mediante Live Server.
-4. Acceder a la demo del CRM.
+4. Acceder a la aplicación.
 
-## Estado del proyecto
+## Estado y limitaciones
 
-Versión beta experimental en desarrollo.
+Versión beta experimental.
 
-Actualmente, PropPulse dispone de una interfaz y funcionalidades ejecutadas en el navegador. Todavía no incorpora backend, autenticación real ni una base de datos integrada.
+Actualmente no incorpora backend, autenticación real ni base de datos relacional. Las coincidencias automáticas se basan en reglas de negocio, no en modelos de inteligencia artificial.
 
-La demo tiene fines formativos y de validación del concepto. No está destinada todavía a gestionar información real de clientes.
+La aplicación está destinada a demostración y validación del concepto, no a gestionar datos reales de clientes. La demo publicada puede no reflejar los últimos cambios del repositorio.
 
 ## Hoja de ruta
 
-- [x] Diseño de la identidad visual.
-- [x] Desarrollo de la página de presentación.
-- [x] Desarrollo inicial de la interfaz CRM.
-- [x] Publicación de la demo online.
-- [ ] Mejora de la arquitectura del código.
-- [ ] Integración de una base de datos relacional.
-- [ ] Desarrollo del backend y API REST.
+- [x] Diseño de identidad visual.
+- [x] Desarrollo de la interfaz CRM.
+- [x] Persistencia local.
+- [x] Sistema de coincidencias automáticas.
+- [x] Módulo experimental de grupos.
+- [x] Publicación de la demo.
+- [ ] Arquitectura modular.
+- [ ] Backend y API REST.
+- [ ] Base de datos relacional.
 - [ ] Autenticación y gestión de usuarios.
-- [ ] Pruebas y seguridad de la aplicación.
-- [ ] Integración de automatizaciones e inteligencia artificial.
-
-## Objetivos de aprendizaje
-
-- Aplicar los conocimientos adquiridos durante el grado de DAW.
-- Desarrollar competencias en programación y desarrollo web.
-- Aplicar conceptos de bases de datos y arquitectura de software.
-- Mejorar la calidad, organización y mantenimiento del código.
-- Adquirir experiencia en control de versiones y despliegue.
+- [ ] Pruebas automatizadas y seguridad.
+- [ ] Integración de IA y automatización.
 
 ## Autor
 
@@ -83,4 +81,4 @@ La demo tiene fines formativos y de validación del concepto. No está destinada
 
 Estudiante de Desarrollo de Aplicaciones Web (DAW).
 
-Proyecto en evolución continua.
+[LinkedIn](https://www.linkedin.com/in/casem-dev)
